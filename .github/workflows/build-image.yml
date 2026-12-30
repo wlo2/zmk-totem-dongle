@@ -1,7 +1,8 @@
 name: Build and Push Prebaked image
 
-# Rebuilding moves every later build to the current ZMK main. settings_reset
-# is built by build.yml with the keyboards, so it no longer needs this.
+# Rebuilding moves every later build to the ZMK revision pinned in the
+# Dockerfile. settings_reset is built by build.yml with the keyboards, so it no
+# longer needs this.
 on:
   workflow_dispatch:
 

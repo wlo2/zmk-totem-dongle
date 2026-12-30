@@ -1,1 +1,2 @@
 #include "totem.dtsi"
+#include "totem_battery.dtsi"

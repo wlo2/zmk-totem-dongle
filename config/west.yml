@@ -2,14 +2,21 @@ manifest:
   remotes:
     - name: zmkfirmware
       url-base: https://github.com/zmkfirmware
+    - name: wlo2
+      url-base: https://github.com/wlo2
     - name: ssbb
       url-base: https://github.com/ssbb
   # CI reads the module revision below (build.yml, matrix job), so this is
-  # the one place to bump it. ZMK itself comes from the prebaked image.
+  # the one place to bump it. ZMK itself comes from the prebaked image, so
+  # its revision must match the one in .github/workflows/Dockerfile.
   projects:
     - name: zmk
-      remote: zmkfirmware
-      revision: main
+      # Fork: ZMK PR #3458 (per-half battery over USB HID) plus two fixes:
+      # battery reports never wake the host, and a half that comes back with
+      # different firmware still types (ZMK PR #3603). Go back to
+      # zmkfirmware/main once these are merged.
+      remote: wlo2
+      revision: 7866ee5021107dd47e629564bd5f4f3f5d89f0b5
       import: app/west.yml
     - name: zmk-antecedent-morph
       remote: ssbb

@@ -33,6 +33,16 @@ configure nine unconnected GPIOs on the dongle.
 };
 ```
 
+## Battery level of each half
+
+The dongle reports the battery level and charge state of both halves to the host
+over USB HID, one interface per half. This needs the ZMK fork pinned in
+`config/west.yml` and `.github/workflows/Dockerfile`, which is
+[ZMK PR #3458](https://github.com/zmkfirmware/zmk/pull/3458) plus two fixes. After
+changing that revision, run `Build and Push Prebaked image` before building.
+
+A half that is switched off or out of range is reported as 0%.
+
 ## Boilerplate keymap
 Removed as redundant
 

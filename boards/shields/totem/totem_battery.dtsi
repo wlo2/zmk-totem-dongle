@@ -1,0 +1,23 @@
+/*
+ * Copyright (c) 2022 The ZMK Contributors
+ *
+ * SPDX-License-Identifier: MIT
+ */
+
+/* Charger status of a battery-powered half. Not included by the dongle. */
+
+/ {
+    charge_status {
+        compatible = "zmk,battery-charge-status";
+        /* XIAO nRF52840: the charger pulls P0.17 low while charging. */
+        charging-gpios = <&gpio0 17 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+    };
+};
+
+/*
+ * Detect edges on P0.17 with the low-power SENSE mechanism. By default the
+ * interrupt would hold a GPIOTE channel, which draws current all the time.
+ */
+&gpio0 {
+    sense-edge-mask = <(1 << 17)>;
+};
