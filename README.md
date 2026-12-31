@@ -56,6 +56,19 @@ same ZMK fork lower what the halves draw instead:
   for 1.28 s and then every 1000 ms. A key press repeats the full-speed burst. This
   builds on [ZMK PR #3593](https://github.com/zmkfirmware/zmk/pull/3593).
 
+  1. The dongle loses power. After 4 seconds without a signal from it, the half treats
+     the connection as lost.
+  2. The half advertises at full speed for 1.28 s, to reconnect quickly if the dongle
+     was only gone for a moment.
+  3. If the dongle has not answered, the ZMK fork
+     (`app/src/split/bluetooth/peripheral.c`) switches the half to one advertisement
+     every 1000 ms. In between, the radio stays off, which is where the saving comes
+     from.
+  4. A key press during this time goes back to step 2, so the half reconnects faster
+     when you start typing.
+  5. Once the dongle has power again, it listens for its halves, picks up the next
+     advertisement and reconnects, usually within a couple of seconds.
+
   This is a massive battery saver for setups where the dongle has no power at night,
   for example in an external monitor that cuts USB power once the computer is
   unplugged. By calculation, a half waiting for the dongle then draws about 90% less.
