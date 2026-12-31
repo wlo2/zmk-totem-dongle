@@ -38,10 +38,34 @@ configure nine unconnected GPIOs on the dongle.
 The dongle reports the battery level and charge state of both halves to the host
 over USB HID, one interface per half. This needs the ZMK fork pinned in
 `config/west.yml` and `.github/workflows/Dockerfile`, which is
-[ZMK PR #3458](https://github.com/zmkfirmware/zmk/pull/3458) plus two fixes. After
-changing that revision, run `Build and Push Prebaked image` before building.
+[ZMK PR #3458](https://github.com/zmkfirmware/zmk/pull/3458) plus two fixes and the
+battery savings below. After changing that revision, run
+`Build and Push Prebaked image` before building.
 
 A half that is switched off or out of range is reported as 0%.
+
+## Longer battery life without deep sleep
+
+Deep sleep stays off, because it delays the first key press. Two changes in the
+same ZMK fork lower what the halves draw instead:
+
+- **Slower advertising while the dongle has no power.** A half that lost the dongle
+  used to advertise every 100 ms until it came back. Now it does so at full speed
+  for 1.28 s and then every 1000 ms. A key press repeats the full-speed burst. This
+  builds on [ZMK PR #3593](https://github.com/zmkfirmware/zmk/pull/3593).
+- **Flash chip asleep.** The XIAO has a 2 MB flash chip that ZMK does not use. The
+  halves put it into deep power-down once at boot.
+
+With 100 mAh batteries and the dongle off for 12 hours a day, this should roughly
+double the time per charge. That is a calculation, not measured yet.
+
+Both are on by default for the halves and off for the dongle. To change the interval
+(100 to 2000 ms), add this to `totem_left.conf` and `totem_right.conf` in
+`boards/shields/totem/`, not to `config/totem.conf`, which the dongle also reads:
+
+```conf
+CONFIG_ZMK_SPLIT_BLE_PERIPHERAL_SLOW_ADV_INTERVAL_MS=1000
+```
 
 ## Boilerplate keymap
 Removed as redundant
