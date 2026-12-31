@@ -8,11 +8,13 @@ as the split central.
 
 ## Dongle keyscanning disabled
 
-The dongle has no switches wired to it, so `chosen` points at a mock kscan and the
-real matrix node inherited from `totem.dtsi` is disabled outright. Both halves are
-needed: re-pointing `chosen` only changes which kscan ZMK reads from, while a node
-with no `status` property still defaults to enabled and would have the matrix driver
-configure nine unconnected GPIOs on the dongle.
+The dongle has no switches wired to it, so `chosen` points at a mock kscan. That is
+what stops key scanning, because ZMK only scans the kscan that `chosen` names.
+
+Disabling `kscan0`, the real key matrix inherited from `totem.dtsi`, is optional
+cleanup. A node with no `status` property defaults to enabled, so without this the
+dongle firmware would still include the matrix driver (about 2 KB) and set up nine
+unconnected GPIOs at boot, but never scan them.
 
 ```dts
 / {
@@ -57,8 +59,20 @@ same ZMK fork lower what the halves draw instead:
   This is a massive battery saver for setups where the dongle has no power at night,
   for example in an external monitor that cuts USB power once the computer is
   unplugged. By calculation, a half waiting for the dongle then draws about 90% less.
-- **Flash chip asleep.** The XIAO has a 2 MB flash chip that ZMK does not use. The
-  halves put it into deep power-down once at boot.
+- **Flash chip asleep.** The XIAO has a 2 MB flash chip next to the processor, and
+  nothing in ZMK uses it. The firmware, its settings and the Bluetooth pairings are
+  all stored in the processor's own 1 MB of flash. Left awake, the extra chip still
+  draws standby current, so each half puts it to sleep once per boot:
+
+  1. Zephyr's flash driver starts and wakes the chip, in case it was left asleep.
+  2. Bluetooth and the rest of the keyboard start up, without using the chip.
+  3. A startup step added in the ZMK fork (`app/src/external_flash_sleep.c`) asks the
+     driver to suspend the chip.
+  4. The driver sends the deep power-down command (`0xB9`), then turns off the
+     processor's connection to the chip.
+
+  The chip stays asleep until the next reboot. If you add code that stores data on
+  it, set `CONFIG_ZMK_EXTERNAL_FLASH_SLEEP=n`.
 
 With 100 mAh batteries and the dongle off for 12 hours a day, this should roughly
 double the time per charge. That is a calculation, not measured yet.
