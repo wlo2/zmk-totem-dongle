@@ -53,6 +53,10 @@ same ZMK fork lower what the halves draw instead:
   used to advertise every 100 ms until it came back. Now it does so at full speed
   for 1.28 s and then every 1000 ms. A key press repeats the full-speed burst. This
   builds on [ZMK PR #3593](https://github.com/zmkfirmware/zmk/pull/3593).
+
+  This is a massive battery saver for setups where the dongle has no power at night,
+  for example in an external monitor that cuts USB power once the computer is
+  unplugged. By calculation, a half waiting for the dongle then draws about 90% less.
 - **Flash chip asleep.** The XIAO has a 2 MB flash chip that ZMK does not use. The
   halves put it into deep power-down once at boot.
 
@@ -71,7 +75,7 @@ CONFIG_ZMK_SPLIT_BLE_PERIPHERAL_SLOW_ADV_INTERVAL_MS=1000
 Removed as redundant
 
 ## `timestamp_generator` job
-Artifacts have naming scheme `zmk_DDMMYYYY_HHMM` (Europe/Sofia time)
+Artifacts have naming scheme `zmk_DDMMYYYY_HHMM`
 
 # Layout description
 tbd
@@ -79,7 +83,7 @@ tbd
 # Attributions
 Initially forked from https://github.com/eigatech/zmk-config
 
-## `&bootloader` Support for nRF52840 with Adafruit bootloader (Zephyr 4.1)
+## `&bootloader` Support for nRF52840 with [Adafruit bootloader](https://github.com/adafruit/Adafruit_nRF52_Bootloader) (Zephyr 4.1)
 
 This configuration uses ZMK's bootloader support using Zephyr 4.1. The `&bootloader` behavior allows entering the device bootloader from a keypress.
 
